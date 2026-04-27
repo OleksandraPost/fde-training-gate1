@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNOL Operations Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-bar a.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .metric-large {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .metric-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-yellow {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-red {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-gray {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .pipeline {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .pipeline-stage {
+            flex: 1;
+            min-width: 120px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .pipeline-stage:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .pipeline-stage-name {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .pipeline-stage-count {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .health-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .health-good {
+            background: #28a745;
+        }
+
+        .health-warning {
+            background: #ffc107;
+        }
+
+        .health-danger {
+            background: #dc3545;
+        }
+
+        .alert-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-banner.show {
+            display: block;
+        }
+
+        .alert-banner h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .alert-banner ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .refresh-info {
+            text-align: center;
+            color: white;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .refresh-info .last-update {
+            font-weight: 600;
+        }
+
+        #claimModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            border-radius: 10px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .clickable {
+            cursor: pointer;
+        }
+
+        .clickable:hover {
+            text-decoration: underline;
+        }
+
+        .trace-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-left: 3px solid #667eea;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .wide-card {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .wide-card {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FNOL Operations Dashboard</h1>
+            <p>Real-Time Monitoring & Operational Intelligence</p>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/">Submit FNOL</a>
+            <a href="/dashboard" class="active">Operations Dashboard</a>
+        </div>
+
+        <div class="refresh-info">
+            Auto-refresh every 10 seconds | Last update: <span class="last-update" id="lastUpdate">Loading...</span>
+        </div>
+
+        <!-- Alert Banner -->
+        <div class="alert-banner" id="alertBanner">
+            <h4>⚠ Operational Alerts</h4>
+            <ul id="alertList"></ul>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboardContent" class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading dashboard data...</p>
+        </div>
+    </div>
+
+    <!-- Claim Detail Modal -->
+    <div id="claimModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="claimDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        let refreshInterval;
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard_stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    renderDashboard(data.stats);
+                    updateTimestamp();
+                    checkAlerts(data.stats);
+                } else {
+                    document.getElementById('dashboardContent').innerHTML =
+                        `<p style="color: red;">Error loading dashboard: ${data.error}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('dashboardContent').innerHTML =
+                    `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        function renderDashboard(stats) {
+            const content = document.getElementById('dashboardContent');
+            content.innerHTML = `
+                <div class="dashboard-grid">
+                    <!-- Pipeline Overview -->
+                    <div class="card wide-card">
+                        <h3>FNOL Pipeline Overview</h3>
+                        <div class="pipeline">
+                            ${renderPipelineStage('RECEIVED', stats.state_counts.RECEIVED)}
+                            ${renderPipelineStage('TRIAGED', stats.state_counts.TRIAGED)}
+                            ${renderPipelineStage('VALIDATED', stats.state_counts.VALIDATED)}
+                            ${renderPipelineStage('ROUTED', stats.state_counts.ROUTED)}
+                            ${renderPipelineStage('ACKNOWLEDGED', stats.state_counts.ACKNOWLEDGED)}
+                            ${renderPipelineStage('ESCALATED', stats.state_counts.ESCALATED, 'warning')}
+                        </div>
+                    </div>
+
+                    <!-- SLA Metrics -->
+                    <div class="card">
+                        <h3>SLA Compliance</h3>
+                        <div class="metric-large ${getSLAColor(stats.sla_metrics.compliance_rate)}">
+                            ${stats.sla_metrics.compliance_rate}%
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Within SLA:</span>
+                            <span class="metric-value">${stats.sla_metrics.within_sla}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">At Risk:</span>
+                            <span class="metric-value ${stats.sla_metrics.at_risk > 0 ? 'text-danger' : ''}">
+                                ${stats.sla_metrics.at_risk}
+                            </span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Total Claims:</span>
+                            <span class="metric-value">${stats.sla_metrics.total}</span>
+                        </div>
+                    </div>
+
+                    <!-- Processing Times -->
+                    <div class="card">
+                        <h3>Processing Time</h3>
+                        <div class="metric-row">
+                            <span class="metric-label">P50 (Median):</span>
+                            <span class="metric-value">${stats.processing_times.p50}ms</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">P95:</span>
+                            <span class="metric-value">${stats.processing_times.p95}ms</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Sample Size:</span>
+                            <span class="metric-value">${stats.processing_times.count}</span>
+                        </div>
+                    </div>
+
+                    <!-- Escalations -->
+                    <div class="card wide-card">
+                        <h3>Escalation Breakdown (Last Hour)</h3>
+                        <div class="metric-row">
+                            <span class="metric-label">Total Escalations:</span>
+                            <span class="metric-value">${stats.escalation_breakdown.total}</span>
+                        </div>
+                        ${renderEscalationReasons(stats.escalation_breakdown.by_reason)}
+                        <h4 style="margin-top: 20px; margin-bottom: 10px; font-size: 1em;">By Owner</h4>
+                        ${renderEscalationOwners(stats.escalation_breakdown.by_owner)}
+                    </div>
+
+                    <!-- Adjuster Workload -->
+                    <div class="card wide-card">
+                        <h3>Adjuster Workload & Availability</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Adjuster</th>
+                                    <th>Specialization</th>
+                                    <th>Workload</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${renderAdjusterRows(stats.adjuster_workload)}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- System Health -->
+                    <div class="card wide-card">
+                        <h3>System Health (Last 5 Minutes)</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Availability</th>
+                                    <th>Avg Latency</th>
+                                    <th>Errors</th>
+                                    <th>Total Calls</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${renderAPIHealthRows(stats.api_health)}
+                            </tbody>
+                        </table>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">NLP Avg Confidence (1hr):</span>
+                            <span class="metric-value ${getConfidenceColor(stats.nlp_confidence_avg)}">
+                                ${stats.nlp_confidence_avg.toFixed(2)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPipelineStage(name, count, type = 'normal') {
+            return `
+                <div class="pipeline-stage">
+                    <div class="pipeline-stage-name">${name}</div>
+                    <div class="pipeline-stage-count">${count}</div>
+                </div>
+            `;
+        }
+
+        function renderEscalationReasons(reasons) {
+            if (Object.keys(reasons).length === 0) {
+                return '<div class="metric-row"><span class="metric-label">No escalations</span></div>';
+            }
+            return Object.entries(reasons).map(([reason, count]) => `
+                <div class="metric-row">
+                    <span class="metric-label">${reason}:</span>
+                    <span class="metric-value">${count}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderEscalationOwners(owners) {
+            return Object.entries(owners).map(([owner, count]) => `
+                <div class="metric-row">
+                    <span class="metric-label">${owner}:</span>
+                    <span class="metric-value">${count}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAdjusterRows(adjusters) {
+            return adjusters.map(adj => {
+                const workloadPercent = (adj.current_workload / 20) * 100;
+                const statusBadge = adj.available ?
+                    '<span class="badge badge-green">Available</span>' :
+                    '<span class="badge badge-gray">Unavailable</span>';
+                const workloadBadge = adj.current_workload >= 20 ?
+                    '<span class="badge badge-red">At Capacity</span>' :
+                    adj.current_workload >= 15 ?
+                    '<span class="badge badge-yellow">High</span>' :
+                    '<span class="badge badge-green">Normal</span>';
+
+                return `
+                    <tr>
+                        <td>${adj.name}</td>
+                        <td>${adj.specialization.join(', ')}</td>
+                        <td>
+                            ${adj.current_workload} / 20 ${workloadBadge}
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${workloadPercent}%"></div>
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAPIHealthRows(health) {
+            return Object.entries(health).map(([service, metrics]) => {
+                const healthIndicator = metrics.availability >= 99 ? 'health-good' :
+                                      metrics.availability >= 95 ? 'health-warning' : 'health-danger';
+                return `
+                    <tr>
+                        <td>
+                            <span class="health-indicator ${healthIndicator}"></span>
+                            ${service}
+                        </td>
+                        <td>${metrics.availability}%</td>
+                        <td>${metrics.avg_latency_ms}ms</td>
+                        <td ${metrics.error_count > 0 ? 'style="color: #dc3545; font-weight: bold;"' : ''}>
+                            ${metrics.error_count}
+                        </td>
+                        <td>${metrics.total_calls}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getSLAColor(rate) {
+            if (rate >= 90) return 'badge-green';
+            if (rate >= 80) return 'badge-yellow';
+            return 'badge-red';
+        }
+
+        function getConfidenceColor(conf) {
+            if (conf >= 0.80) return 'badge-green';
+            if (conf >= 0.70) return 'badge-yellow';
+            return 'badge-red';
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+        }
+
+        function checkAlerts(stats) {
+            const alerts = [];
+            const banner = document.getElementById('alertBanner');
+            const alertList = document.getElementById('alertList');
+
+            // SLA breach risk
+            if (stats.sla_metrics.at_risk > 0) {
+                alerts.push(`${stats.sla_metrics.at_risk} claim(s) at risk of SLA breach`);
+            }
+
+            // High escalation rate
+            const escalationRate = (stats.escalation_breakdown.total / stats.total_claims) * 100;
+            if (escalationRate > 30) {
+                alerts.push(`High escalation rate: ${escalationRate.toFixed(1)}%`);
+            }
+
+            // NLP confidence drop
+            if (stats.nlp_confidence_avg < 0.70 && stats.total_claims > 0) {
+                alerts.push(`NLP confidence below threshold: ${stats.nlp_confidence_avg.toFixed(2)}`);
+            }
+
+            // API failures
+            Object.entries(stats.api_health).forEach(([service, metrics]) => {
+                if (metrics.availability < 95) {
+                    alerts.push(`${service} availability degraded: ${metrics.availability}%`);
+                }
+            });
+
+            if (alerts.length > 0) {
+                alertList.innerHTML = alerts.map(alert => `<li>${alert}</li>`).join('');
+                banner.classList.add('show');
+            } else {
+                banner.classList.remove('show');
+            }
+        }
+
+        async function showClaimDetails(claimId) {
+            try {
+                const response = await fetch(`/api/claim/${claimId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const claim = data.claim;
+                    const modal = document.getElementById('claimModal');
+                    const details = document.getElementById('claimDetails');
+
+                    details.innerHTML = `
+                        <h2>Claim Details: ${claim.claim_id}</h2>
+
+                        <h3 style="margin-top: 20px;">Basic Information</h3>
+                        <div class="metric-row">
+                            <span class="metric-label">Status:</span>
+                            <span class="badge badge-${getStatusColor(claim.status)}">${claim.status}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Created:</span>
+                            <span>${new Date(claim.created_at).toLocaleString()}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Source:</span>
+                            <span>${claim.source}</span>
+                        </div>
+
+                        ${claim.escalation_reason ? `
+                        <div class="metric-row">
+                            <span class="metric-label">Escalation Reason:</span>
+                            <span style="color: #dc3545; font-weight: bold;">${claim.escalation_reason}</span>
+                        </div>
+                        ` : ''}
+
+                        ${claim.assigned_adjuster ? `
+                        <div class="metric-row">
+                            <span class="metric-label">Assigned Adjuster:</span>
+                            <span>${claim.assigned_adjuster.name} (${claim.assigned_adjuster.adjuster_id})</span>
+                        </div>
+                        ` : ''}
+
+                        ${claim.processing_time_ms ? `
+                        <div class="metric-row">
+                            <span class="metric-label">Processing Time:</span>
+                            <span>${claim.processing_time_ms}ms</span>
+                        </div>
+                        ` : ''}
+
+                        <h3 style="margin-top: 20px;">Extracted Fields</h3>
+                        ${renderExtractedFields(claim.extracted_fields, claim.confidence_scores)}
+
+                        <h3 style="margin-top: 20px;">State History</h3>
+                        ${renderStateHistory(claim.state_history)}
+
+                        ${claim.api_calls && claim.api_calls.length > 0 ? `
+                        <h3 style="margin-top: 20px;">API Calls</h3>
+                        ${renderAPICalls(claim.api_calls)}
+                        ` : ''}
+
+                        <h3 style="margin-top: 20px;">Raw Text</h3>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; font-family: monospace; white-space: pre-wrap;">
+                            ${claim.raw_text}
+                        </div>
+                    `;
+
+                    modal.style.display = 'block';
+                } else {
+                    alert('Error loading claim details');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function renderExtractedFields(fields, scores) {
+            if (!fields || Object.keys(fields).length === 0) {
+                return '<p>No extracted fields</p>';
+            }
+            return Object.entries(fields).map(([key, value]) => {
+                const confidence = scores[key] || 0;
+                const confidenceBadge = confidence >= 0.80 ? 'badge-green' :
+                                      confidence >= 0.70 ? 'badge-yellow' : 'badge-red';
+                return `
+                    <div class="metric-row">
+                        <span class="metric-label">${key}:</span>
+                        <span>
+                            ${value !== null ? value : 'null'}
+                            <span class="badge ${confidenceBadge}">${confidence.toFixed(2)}</span>
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStateHistory(history) {
+            return history.map(entry => `
+                <div class="trace-item">
+                    ${entry.state} at ${new Date(entry.timestamp).toLocaleString()}
+                </div>
+            `).join('');
+        }
+
+        function renderAPICalls(calls) {
+            return calls.map(call => {
+                const badge = call.success ? 'badge-green' : 'badge-red';
+                return `
+                    <div class="trace-item">
+                        <span class="badge ${badge}">${call.success ? 'SUCCESS' : 'FAILED'}</span>
+                        ${call.service} - ${call.operation} (${call.latency_ms}ms)
+                        ${call.error ? ` - Error: ${call.error}` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'RECEIVED': 'gray',
+                'TRIAGED': 'gray',
+                'VALIDATED': 'gray',
+                'ROUTED': 'yellow',
+                'ACKNOWLEDGED': 'green',
+                'ESCALATED': 'red',
+                'FAILED_SAFE': 'red'
+            };
+            return colors[status] || 'gray';
+        }
+
+        function closeModal() {
+            document.getElementById('claimModal').style.display = 'none';
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('claimModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        loadDashboard();
+        refreshInterval = setInterval(loadDashboard, 10000); // Refresh every 10 seconds
+    </script>
+</body>
+</html>

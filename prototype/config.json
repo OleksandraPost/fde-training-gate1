@@ -1,0 +1,51 @@
+{
+  "thresholds": {
+    "confidence": 0.70,
+    "high_value": {
+      "AUTO": 15000,
+      "PROPERTY": 50000,
+      "MEDICAL": 0,
+      "LIABILITY": 0,
+      "COMMERCIAL": 25000,
+      "OTHER": 10000
+    },
+    "moderate_amount_min": 1000,
+    "low_value_max": 1000,
+    "adjuster_workload_limit": 20,
+    "stuck_claim_minutes": 30
+  },
+  "indicators": {
+    "third_party_liability": [
+      "other driver",
+      "pedestrian",
+      "passenger",
+      "hit someone",
+      "someone else's property"
+    ],
+    "business_interruption": [
+      "business closed",
+      "lost revenue",
+      "cannot operate",
+      "business interruption",
+      "lost income",
+      "operational loss"
+    ]
+  },
+  "sla": {
+    "acknowledgement_hours": 2
+  },
+  "retry": {
+    "initial_delay_seconds": 1,
+    "multiplier": 2,
+    "max_delay_seconds": 8,
+    "max_retries": {
+      "CRM": 3,
+      "POLICY": 3,
+      "MESSAGING": 3,
+      "NLP": 2,
+      "DMS": 3
+    }
+  },
+  "agent_version": "1.0.0-prototype",
+  "rules_version": "1.0.0"
+}
